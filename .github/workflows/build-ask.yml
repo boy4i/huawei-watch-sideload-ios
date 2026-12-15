@@ -1,0 +1,57 @@
+name: Build Ask BIN
+
+on:
+  workflow_dispatch:
+    inputs:
+      skip_sign:
+        description: "1 = compile unsigned.bin only, 0 = sign with signing/"
+        required: false
+        default: "1"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js 16
+        uses: actions/setup-node@v4
+        with:
+          node-version: "16"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Download OpenHarmony SDK API 9
+        env:
+          OHOS_SDK_URL: ${{ secrets.OHOS_SDK_URL }}
+        run: |
+          mkdir -p "$HOME/ohos-sdk"
+          curl -L "$OHOS_SDK_URL" -o /tmp/sdk.tar.gz
+          tar -xf /tmp/sdk.tar.gz -C "$HOME/ohos-sdk"
+          SDK_DIR="$(dirname "$(dirname "$(dirname "$(find "$HOME/ohos-sdk" -name ace-loader -type d | head -n 1)")")")"
+          echo "OHOS_SDK=$SDK_DIR" >> "$GITHUB_ENV"
+
+      - name: Restore signing folder
+        if: ${{ github.event.inputs.skip_sign == '0' }}
+        env:
+          SIGNING_TAR_B64: ${{ secrets.SIGNING_TAR_B64 }}
+        run: |
+          echo "$SIGNING_TAR_B64" | base64 -d | tar -xzf - -C "$GITHUB_WORKSPACE"
+
+      - name: Build ask .bin
+        env:
+          HUASIDELOAD_SKIP_SIGN: ${{ github.event.inputs.skip_sign }}
+          NODE16: node
+        run: bash tools/build-watch-app.sh watch-apps/ask debug
+
+      - name: Upload .bin artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ask-bin
+          path: |
+            WatchApps/*.bin
+            watch-apps/ask/build/out/*.bin
