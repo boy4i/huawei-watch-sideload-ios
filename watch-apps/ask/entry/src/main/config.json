@@ -1,0 +1,24 @@
+{
+  "app": {
+    "bundleName": "com.boy4i.ask",
+    "vendor": "boy4i",
+    "version": { "code": 1, "name": "1.0.0" },
+    "apiVersion": { "compatible": 6, "target": 9 }
+  },
+  "module": {
+    "package": "com.boy4i.ask",
+    "name": ".MyApplication",
+    "deviceType": ["liteWearable"],
+    "distro": {
+      "deliveryWithInstall": true,
+      "moduleName": "entry",
+      "moduleType": "entry"
+    },
+    "abilities": [
+      { "name": "MainAbility", "label": "AskAI", "type": "page" }
+    ],
+    "js": [
+      { "pages": ["pages/index/index"], "name": "default" }
+    ]
+  }
+}
