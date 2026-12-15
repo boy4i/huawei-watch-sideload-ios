@@ -1,0 +1,11 @@
+<div class="root">
+  <text class="answer">{{ answer }}</text>
+  <div class="row">
+    <input class="btn" type="button" value="2+2?" onclick="sendPreset('2+2?')" />
+    <input class="btn" type="button" value="Факт" onclick="sendPreset('Дай 1 короткий факт')" />
+  </div>
+  <div class="row">
+    <input class="btn" type="button" value="Шутка" onclick="sendPreset('Короткая шутка')" />
+    <input class="btn" type="button" value="Совет" onclick="sendPreset('Совет на день')" />
+  </div>
+</div>
